@@ -100,7 +100,7 @@ class NotificationService {
         return {'success': false, 'message': 'Erreur ${response.statusCode}'};
       }
     } catch (e) {
-      return {'success': false, 'message': 'Erreur réseau: $e'};
+      return {'success': false, 'message': 'La connexion Internet est interrompue. Veuillez vérifier votre réseau.'};
     }
   }
 

@@ -18,11 +18,14 @@ class DashboardRepository
 
     public function getActiveAgentsCount($invId = 'all')
     {
-        $query = DB::table('affectations')->where('statut_participation', 'actif');
+        $query = DB::table('affectations')
+            ->join('inventaires', 'affectations.id_inventaire', '=', 'inventaires.id_inventaire')
+            ->where('affectations.statut_participation', 'actif')
+            ->where('inventaires.statut', 'en cours');
         if ($invId !== 'all') {
-            $query->where('id_inventaire', $invId);
+            $query->where('affectations.id_inventaire', $invId);
         }
-        return $query->distinct()->count('id_agent');
+        return $query->distinct()->count('affectations.id_agent');
     }
 
     public function getGlobalProgress($invId = 'all')
@@ -47,7 +50,9 @@ class DashboardRepository
 
     public function getAnomaliesCount($invId = 'all')
     {
-        $query = LigneInventaire::query();
+        $query = LigneInventaire::whereHas('inventaire', function($q) {
+            $q->where('statut', 'en cours');
+        });
         if ($invId !== 'all') {
             $query->where('id_inventaire', $invId);
         }
@@ -71,7 +76,11 @@ class DashboardRepository
 
     public function getGapAnalysis($invId = 'all')
     {
-        $query = LigneInventaire::whereNotNull('quantite_comptee')->where('quantite_theorique', '>=', 0);
+        $query = LigneInventaire::whereNotNull('quantite_comptee')
+            ->where('quantite_theorique', '>=', 0)
+            ->whereHas('inventaire', function($q) {
+                $q->where('statut', 'en cours');
+            });
         if ($invId !== 'all') {
             $query->where('id_inventaire', $invId);
         }
@@ -110,7 +119,7 @@ class DashboardRepository
 
     public function getQuickSummary($invId = 'all')
     {
-        $query = Inventaire::where('statut', '!=', 'cloture');
+        $query = Inventaire::where('statut', 'en cours');
         if ($invId !== 'all') {
             $query->where('id_inventaire', $invId);
         }
@@ -145,7 +154,7 @@ $countedSansEcart = $totalCounted - $totalPositiveEcart;
 
     public function getInventoryTracking()
     {
-        $inventories = Inventaire::with(['lignes'])->latest()->take(5)->get();
+        $inventories = Inventaire::where('statut', 'en cours')->with(['lignes'])->latest()->take(5)->get();
 
         return $inventories->map(function($inv) {
             $totalLines = $inv->lignes->count();
@@ -233,7 +242,11 @@ $countedSansEcart = $totalCounted - $totalPositiveEcart;
 
     public function getEcartsList($invId = 'all')
     {
-        $query = LigneInventaire::with(['article', 'inventaire'])->whereNotNull('quantite_comptee');
+        $query = LigneInventaire::with(['article', 'inventaire'])
+            ->whereNotNull('quantite_comptee')
+            ->whereHas('inventaire', function($q) {
+                $q->where('statut', 'en cours');
+            });
         if ($invId !== 'all') {
             $query->where('id_inventaire', $invId);
         }
@@ -263,7 +276,9 @@ $countedSansEcart = $totalCounted - $totalPositiveEcart;
         $scans = DB::table('scans')
             ->join('utilisateurs', 'scans.id_agent', '=', 'utilisateurs.id')
             ->join('ligne_inventaires', 'scans.id_ligne', '=', 'ligne_inventaires.id_ligne')
+            ->join('inventaires', 'ligne_inventaires.id_inventaire', '=', 'inventaires.id_inventaire')
             ->select('utilisateurs.nom', 'utilisateurs.prenom', 'scans.created_at', 'ligne_inventaires.id_inventaire')
+            ->where('inventaires.statut', 'en cours')
             ->when($invId !== 'all', fn($q) => $q->where('ligne_inventaires.id_inventaire', $invId))
             ->latest('scans.created_at')
             ->take(5)
@@ -279,7 +294,7 @@ $countedSansEcart = $totalCounted - $totalPositiveEcart;
         }
 
         // 2. Inventory Status Changes (based on updated_at)
-        $invs = Inventaire::whereIn('statut', ['en cours', 'cloture'])
+        $invs = Inventaire::where('statut', 'en cours')
             ->when($invId !== 'all', fn($q) => $q->where('id_inventaire', $invId))
             ->latest('updated_at')
             ->take(5)

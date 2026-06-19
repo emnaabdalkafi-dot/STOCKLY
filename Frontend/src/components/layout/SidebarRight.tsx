@@ -19,11 +19,11 @@ const formatTimeAgo = (dateStr: string) => {
 
 const getNotificationIcon = (action?: string) => {
   const type = (action || '').toLowerCase();
-  if ( type.includes('article inconnu')) return 'bi-exclamation-triangle-fill';
+  if (type.includes('article inconnu')) return 'bi-exclamation-triangle-fill';
   if (type.includes('demande de correction')) return 'bi-pencil-square';
   if (type.includes('nouvelle note')) return 'bi-chat-left-text';
   if (type.includes('inventaire depasse le date fin')) return 'bi-box-seam';
-    if (type.includes('inventaire en cours')) return 'bi-box-seam';
+  if (type.includes('inventaire en cours')) return 'bi-box-seam';
   if (type.includes('agent actif')) return 'bi-person-check';
   if (type.includes('agent inactif')) return 'bi-person-x';
   return 'bi-bell-fill';
@@ -156,73 +156,73 @@ function SidebarRight({ isOpen = true, onToggle }: SidebarRightProps) {
             </div>
 
             <div className={styles.Content}>
-  {notifications
-    .filter(n => {
-      const action = (
-        n.type ||
-        n.action ||
-        n.contenu_decoded?.action ||
-        ''
-      ).toLowerCase();
+              {notifications
+                .filter(n => {
+                  const action = (
+                    n.type ||
+                    n.action ||
+                    n.contenu_decoded?.action ||
+                    ''
+                  ).toLowerCase();
 
-      return !(
-        action.includes('agent actif') ||
-        action.includes('agent inactif') 
-      );
-    }).length > 0 ? (
+                  return !(
+                    action.includes('agent actif') ||
+                    action.includes('agent inactif')
+                  );
+                }).length > 0 ? (
 
-    notifications
-      .filter(n => {
-        const action = (
-          n.type ||
-          n.action ||
-          n.contenu_decoded?.action ||
-          ''
-        ).toLowerCase();
+                notifications
+                  .filter(n => {
+                    const action = (
+                      n.type ||
+                      n.action ||
+                      n.contenu_decoded?.action ||
+                      ''
+                    ).toLowerCase();
 
-        return !(
-          action.includes('agent actif') ||
-          action.includes('agent inactif')
-        );
-      })
-      .slice(0, 20)
-      .map((notif) => (
-        <div
-          key={notif.id_notification}
-          className={styles.notificationItem}
-          onClick={() => handleAlertClick(notif)}
-        >
-          <div className={styles.notifTitle} title={notif.contenu_decoded?.message || notif.contenu}>
-            <i
-              style={{ color: '#D99A37' }}
-              className={`bi ${getNotificationIcon(
-                notif.type ||
-                notif.action ||
-                notif.contenu_decoded?.action
-              )}`}
-            />
+                    return !(
+                      action.includes('agent actif') ||
+                      action.includes('agent inactif')
+                    );
+                  })
+                  .slice(0, 20)
+                  .map((notif) => (
+                    <div
+                      key={notif.id_notification}
+                      className={styles.notificationItem}
+                      onClick={() => handleAlertClick(notif)}
+                    >
+                      <div className={styles.notifTitle} title={notif.contenu_decoded?.message || notif.contenu}>
+                        <i
+                          style={{ color: '#D99A37' }}
+                          className={`bi ${getNotificationIcon(
+                            notif.type ||
+                            notif.action ||
+                            notif.contenu_decoded?.action
+                          )}`}
+                        />
 
-            {notif.contenu_decoded?.message?.length > 25
-              ? notif.contenu_decoded.message.substring(0, 25) + '...'
-              : notif.contenu}
-          </div>
+                        {notif.contenu_decoded?.message?.length > 25
+                          ? notif.contenu_decoded.message.substring(0, 25) + '...'
+                          : notif.contenu}
+                      </div>
 
-          <span className={styles.notifTime}>
-            {formatTimeAgo(notif.created_at)}
-          </span>
-        </div>
-      ))
+                      <span className={styles.notifTime}>
+                        {formatTimeAgo(notif.created_at)}
+                      </span>
+                    </div>
+                  ))
 
-  ) : (
-    <div className={styles.notificationItem}>
-      <div
-        className={styles.emptyMsg}
-      >
-        Aucune notification
-      </div>
-    </div>
-  )}
-</div>
+              ) : (
+                <div className={styles.notificationItem}>
+                  <div
+                    className={styles.emptyMsg}
+                  >
+                    Aucune notification
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className={styles.sidebarSection}>
@@ -239,9 +239,9 @@ function SidebarRight({ isOpen = true, onToggle }: SidebarRightProps) {
               {notifications
                 .filter(n => {
                   const action = n.type || n.action || n.contenu_decoded?.action || '';
-                  return action.includes('agent actif') || 
-                    action.includes('en cours')  ||
-                    action.includes('agent inactif')  ;
+                  return action.includes('agent actif') ||
+                    action.includes('en cours') ||
+                    action.includes('agent inactif');
                 })
                 .slice(0, 20)
                 .map((notif, idx) => (
@@ -250,7 +250,7 @@ function SidebarRight({ isOpen = true, onToggle }: SidebarRightProps) {
                     <div>
 
                       <p className={styles.activityText} title={notif.contenu_decoded?.message || notif.contenu}>                      <i className={`bi ${getNotificationIcon(notif.type || notif.action || notif.contenu_decoded?.action)}`} style={{ color: '#16a34a' }} />
-{notif.message && notif.message.length > 30 ? notif.message.substring(0, 30) + '...' : notif.message || (notif.contenu_decoded?.message && notif.contenu_decoded?.message.length > 20 ? notif.contenu_decoded?.message.substring(0, 20) + '...' : notif.contenu_decoded?.message) || notif.contenu.length > 30 ? notif.contenu.substring(0, 30) + '...' : notif.contenu}</p>
+                        {notif.message && notif.message.length > 30 ? notif.message.substring(0, 30) + '...' : notif.message || (notif.contenu_decoded?.message && notif.contenu_decoded?.message.length > 20 ? notif.contenu_decoded?.message.substring(0, 20) + '...' : notif.contenu_decoded?.message) || notif.contenu.length > 30 ? notif.contenu.substring(0, 30) + '...' : notif.contenu}</p>
                       <span className={styles.notifTime}>{formatTimeAgo(notif.created_at)}</span>
                     </div>
                   </div>
@@ -280,7 +280,7 @@ function SidebarRight({ isOpen = true, onToggle }: SidebarRightProps) {
                 {notifications
                   .filter(n => {
                     const action = n.type || n.action || n.contenu_decoded?.action;
-                    return action === 'article' || action === 'article inconnu' || action === 'inventaire depasse le date fin';
+                    return action === 'demande de correction' || action === 'article inconnu' || action === 'inventaire depasse le date fin';
                   })
                   .slice(0, 20)
                   .map((notif, idx) => (

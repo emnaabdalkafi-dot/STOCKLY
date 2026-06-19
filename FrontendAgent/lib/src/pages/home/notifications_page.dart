@@ -311,7 +311,7 @@ final title = isNote
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 40, color: Colors.grey.shade400),
+          Icon(Icons.cloud_off, size: 40, color: Colors.grey.shade400),
           const SizedBox(height: 10),
           Text(_errorMessage!, style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
           const SizedBox(height: 10),
@@ -319,7 +319,7 @@ final title = isNote
             onPressed: _fetchNotifications,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
             child: const Text('Réessayer', style: TextStyle(color: Colors.white, fontSize: 11)),

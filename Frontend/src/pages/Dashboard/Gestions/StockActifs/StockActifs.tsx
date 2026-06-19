@@ -140,13 +140,16 @@ const StockActifs: React.FC = () => {
                 a.entrepots.forEach((e: any) => {
                     let qteComptee: any = 0;
                     let ecart: any = 0;
-                    const qteTheorique = e.pivot?.quantite || 0;
+                    let qteTheorique = e.pivot?.quantite || 0;
 
                     if (inventaireFilter) {
                         const ligne = a.lignes_inventaire?.find((l: any) => l.id_inventaire == inventaireFilter && l.id_entrepot == e.id_entrepot);
                         if (ligne) {
                             qteComptee = ligne.quantite_comptee;
                             ecart = ligne.ecart;
+                            if (ligne.quantite_theorique !== undefined && ligne.quantite_theorique !== null) {
+                                qteTheorique = Number(ligne.quantite_theorique);
+                            }
                         } else {
                             qteComptee = "Non scanné";
                             ecart = "-";
@@ -163,13 +166,16 @@ const StockActifs: React.FC = () => {
             } else {
                 let qteComptee: any = 0;
                 let ecart: any = 0;
-                const qteTheorique = a.quantite_total || 0;
+                let qteTheorique = a.quantite_total || 0;
 
                 if (inventaireFilter) {
                     const ligne = a.lignes_inventaire?.find((l: any) => l.id_inventaire == inventaireFilter);
                     if (ligne) {
                         qteComptee = ligne.quantite_comptee;
-                        ecart = qteComptee - qteTheorique;
+                        if (ligne.quantite_theorique !== undefined && ligne.quantite_theorique !== null) {
+                            qteTheorique = Number(ligne.quantite_theorique);
+                        }
+                        ecart = qteComptee === "Non scanné" ? "-" : qteComptee - qteTheorique;
                     } else {
                         qteComptee = "Non scanné";
                         ecart = "-";
@@ -582,16 +588,23 @@ if (
 
                                     if (inventaireFilter) {
                                         const l = item.lignes_inventaire?.find((lign: any) => String(lign.id_inventaire) === String(inventaireFilter));
-                                        if (l && l.quantite_comptee !== null) {
-                                            qteComptee = l.quantite_comptee;
-                                            const theorique = l.quantite_theorique !== undefined ? Number(l.quantite_theorique) : Number(qteTheorequeLocale);
-                                            if (Number(l.quantite_comptee) === 0 || Number(l.quantite_comptee) === theorique) {
-                                                ecart = 0;
-                                            } else {
-                                                ecart = l.ecart;
+                                        if (l) {
+                                            if (l.quantite_theorique !== undefined && l.quantite_theorique !== null) {
+                                                qteTheorequeLocale = Number(l.quantite_theorique);
                                             }
-                                        }
-                                        else {
+                                            if (l.quantite_comptee !== null) {
+                                                qteComptee = l.quantite_comptee;
+                                                const theorique = qteTheorequeLocale;
+                                                if (Number(l.quantite_comptee) === 0 || Number(l.quantite_comptee) === theorique) {
+                                                    ecart = 0;
+                                                } else {
+                                                    ecart = l.ecart;
+                                                }
+                                            } else {
+                                                qteComptee = 'Non scanné';
+                                                ecart = '-';
+                                            }
+                                        } else {
                                             qteComptee = 'Non scanné';
                                             ecart = '-';
                                         }
